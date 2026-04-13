@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/styles/common.css">
     <link rel="stylesheet" href="/styles/contacts.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 
 <body>
@@ -121,9 +122,15 @@
     <script src="/scripts/auth-status.js"></script>
     <script src="/scripts/burger-menu.js"></script>
     <script>
+        const EMAILJS_PUBLIC_KEY = 'nNvUvYktkE6fQu2XK';
+        const EMAILJS_SERVICE_ID = 'bdjbdhdjdbd@gmail.com';
+        const EMAILJS_CONTACT_TEMPLATE_ID = 'template_h4mbsog';
         let currentUser = null;
 
         document.addEventListener('DOMContentLoaded', async function () {
+            if (window.emailjs && EMAILJS_PUBLIC_KEY && !EMAILJS_PUBLIC_KEY.includes('YOUR_EMAILJS_')) {
+                emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
             if (!window.sbClient) return;
             try {
                 const { data: { user } } = await window.sbClient.auth.getUser();
@@ -174,37 +181,36 @@
                 return;
             }
 
-            if (!window.sbClient) {
-                status.innerText = 'Ошибка подключения к серверу. Попробуйте позже.';
+            if (!window.emailjs || EMAILJS_PUBLIC_KEY.includes('YOUR_EMAILJS_') || EMAILJS_SERVICE_ID.includes('YOUR_EMAILJS_') || EMAILJS_CONTACT_TEMPLATE_ID.includes('YOUR_EMAILJS_')) {
+                status.innerText = 'EmailJS не настроен. Укажите ключи и ID шаблона.';
                 status.style.color = '#d9534f';
-                return;
-            }
-
-            if (!currentUser) {
-                try {
-                    const { data: { user } } = await window.sbClient.auth.getUser();
-                    currentUser = user || null;
-                } catch (e) {
-                    currentUser = null;
-                }
-            }
-
-            if (!currentUser) {
-                status.innerText = 'Чтобы отправить сообщение, войдите в аккаунт.';
-                status.style.color = '#d9534f';
-                setTimeout(function () { location.href = '/auth'; }, 1200);
                 return;
             }
 
             btn.innerText = 'ОТПРАВКА...';
             status.innerText = '';
-            setTimeout(function () {
+
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CONTACT_TEMPLATE_ID, {
+                    name: 'Perfection',
+                    user_name: userName,
+                    user_email: userEmail,
+                    message: message,
+                    to_email: userEmail,
+                    reply_to: userEmail,
+                    clinic_name: 'Perfection',
+                    subject: 'Мы приняли ваше обращение'
+                });
                 status.innerText = 'Сообщение принято.';
                 status.style.color = '#b09a91';
                 form.reset();
                 openFeedbackModal();
+            } catch (e) {
+                status.innerText = 'Ошибка отправки письма. Попробуйте позже.';
+                status.style.color = '#d9534f';
+            } finally {
                 btn.innerText = 'ОТПРАВИТЬ';
-            }, 350);
+            }
         });
     </script>
 </body>

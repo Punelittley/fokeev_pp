@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/styles/common.css">
     <link rel="stylesheet" href="/styles/auth.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 
 <body>
@@ -81,10 +82,20 @@
     <script src="/scripts/burger-menu.js"></script>
     <script src="/scripts/toast.js"></script>
     <script>
+        const EMAILJS_PUBLIC_KEY = 'nNvUvYktkE6fQu2XK';
+        const EMAILJS_SERVICE_ID = 'bdjbdhdjdbd@gmail.com';
+        const EMAILJS_REGISTER_TEMPLATE_ID = 'template_kamkkkq';
+
         function getRuAuthError(message) {
             if (message === 'Invalid login credentials') return 'Неверный email или пароль';
             return message;
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.emailjs && EMAILJS_PUBLIC_KEY && !EMAILJS_PUBLIC_KEY.includes('YOUR_EMAILJS_')) {
+                emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
+        });
 
         function toggleForm() {
             const login = document.getElementById('login-form');
@@ -159,6 +170,18 @@
                 errorEl.innerText = getRuAuthError(error.message);
                 errorEl.style.display = 'block';
             } else {
+                if (window.emailjs && !EMAILJS_PUBLIC_KEY.includes('YOUR_EMAILJS_') && !EMAILJS_SERVICE_ID.includes('YOUR_EMAILJS_') && !EMAILJS_REGISTER_TEMPLATE_ID.includes('YOUR_EMAILJS_')) {
+                    try {
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_REGISTER_TEMPLATE_ID, {
+                            user_name: name,
+                            to_email: email,
+                            user_email: email,
+                            clinic_name: 'Perfection',
+                            subject: 'Спасибо за регистрацию на нашем сайте'
+                        });
+                    } catch (e) {
+                    }
+                }
                 showToast('Регистрация успешна! Теперь вы можете войти.', 'success', 4000);
                 toggleForm();
             }
